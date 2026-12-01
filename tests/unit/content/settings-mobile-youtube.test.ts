@@ -31,4 +31,22 @@ describe('m.youtube.com のサイト別設定ゲーティング', () => {
 
     video.remove();
   });
+
+  it('enableYoutube=true なら enableAllSites=false でも有効化される', async () => {
+    (globalThis as any).__setMockStorage({
+      enableYoutube: true,
+      enableAllSites: false,
+    });
+    await hook<() => Promise<void>>('__loadSettings')();
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true });
+    Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true });
+    document.body.appendChild(video);
+
+    hook<() => void>('__enableComfortMode')();
+    expect(hook<() => boolean>('__getIsComfortModeActive')()).toBe(true);
+
+    hook<() => void>('__disableComfortModeByUser')();
+    video.remove();
+  });
 });

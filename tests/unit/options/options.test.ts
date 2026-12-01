@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 // options.ts のテスト。DOM と chrome モックを import 前に用意し、
 // DOMContentLoaded で初期化が走る実ページと同じ経路で検証する。
@@ -69,6 +71,20 @@ describe('オプションページ', () => {
   it('フッターの版数は manifest の版数で表示される', () => {
     const versionEl = document.querySelector('.version');
     expect(versionEl?.textContent).toBe(`Comfortable Video v${TEST_VERSION}`);
+    // options.ts が getMessage へ manifest の版数を第2引数として渡す契約もあわせて確認する
+    const getMessage = (globalThis as any).chrome.i18n.getMessage as any;
+    const versionCalls = getMessage.mock.calls.filter((c: unknown[]) => c[0] === 'version');
+    expect(versionCalls.length).toBeGreaterThan(0);
+    expect(versionCalls[0][1]).toBe(TEST_VERSION);
+  });
+
+  it('locales の version メッセージは $VERSION$ プレースホルダ（$1）で定義されている', () => {
+    // モックではなく実ファイルを検証し、プレースホルダ定義の破損を検出できるようにする
+    for (const lang of ['ja', 'en', 'zh']) {
+      const messages = JSON.parse(readFileSync(resolve(process.cwd(), `public/_locales/${lang}/messages.json`), 'utf-8'));
+      expect(messages.version.message).toBe('Comfortable Video $VERSION$');
+      expect(messages.version.placeholders.version.content).toBe('$1');
+    }
   });
 
   it('保存すると storage へ書き込まれ updateContextMenus が送信される', async () => {

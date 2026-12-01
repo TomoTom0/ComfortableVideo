@@ -19,12 +19,15 @@ function createdIds(): string[] {
 
 let onInstalledListener: (...args: any[]) => unknown;
 let onMessageListener: (...args: any[]) => unknown;
+let onStorageChangedListener: (...args: any[]) => unknown;
 
 beforeAll(async () => {
   await import('../../../src/background');
   const chromeMock = (globalThis as any).chrome;
   onInstalledListener = lastListener(chromeMock.runtime.onInstalled.addListener);
   onMessageListener = lastListener(chromeMock.runtime.onMessage.addListener);
+  // beforeEach の clearAllMocks で呼び出し記録が消えるため、リスナは import 直後に捕捉しておく
+  onStorageChangedListener = lastListener(chromeMock.storage.onChanged.addListener);
 });
 
 beforeEach(() => {
@@ -61,6 +64,20 @@ describe('コンテキストメニューの作成', () => {
     await flush();
     expect(sendResponse).toHaveBeenCalledWith({ success: true });
     expect(createdIds()).toEqual(['comfort-mode-video-toggle']);
+  });
+
+  it('storage.onChanged でメニュー関連キーが変わると作り直される', async () => {
+    (globalThis as any).__setMockStorage({ showContextMenu: false, showVideoContextMenu: true });
+    onStorageChangedListener({ showContextMenu: { newValue: false } }, 'sync');
+    await flush();
+    expect(createdIds()).toEqual(['comfort-mode-video-toggle']);
+  });
+
+  it('storage.onChanged でメニューと無関係なキーや sync 以外の変更では作り直されない', async () => {
+    onStorageChangedListener({ hoverDetectionTime: { newValue: 1000 } }, 'sync');
+    onStorageChangedListener({ showContextMenu: { newValue: true } }, 'local');
+    await flush();
+    expect(createdIds()).toEqual([]);
   });
 
   it('無関係なメッセージではメニューは作り直されない', async () => {

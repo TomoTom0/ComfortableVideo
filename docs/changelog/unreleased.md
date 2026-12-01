@@ -75,13 +75,15 @@
 
 ## Repository Management
 
-（変更内容をここに記載）
+- README のビルド手順（bun 表記）を mise + pnpm の実態に是正し、対応サイト一覧へ TTFC を追加
 
 ## Internal Improvements
 
 - 型チェック（tsc --noEmit）が失敗する問題を修正
   - 原因: tsconfig の lib に DOM.Iterable が無く、content.ts の NodeList への for-of で TS2488 が3件発生していた（ビルドは esbuild のため表面化していなかった）
-  - 対応: lib に DOM.Iterable を追加。あわせて src/options.ts と src/background.ts の単体テストを新設し、README のビルド手順（bun 表記）を mise + pnpm の実態に合わせ、対応サイト一覧へ TTFC を追加した
+  - 対応: lib に DOM.Iterable を追加した
+- src/options.ts と src/background.ts の単体テストを新設
+  - 設定の読込・保存・リセット、フッター版数表示、コンテキストメニュー作成のゲーティング等、これまで無検証だった領域をテストで担保するようにした
 
 ## Known Issues
 
