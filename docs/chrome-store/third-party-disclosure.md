@@ -99,5 +99,5 @@ For questions about third-party code or licensing:
 
 ---
 
-**Last Updated:** 2026-02-16
-**Extension Version:** 1.1.4
+**Last Updated:** 2026-12-01
+**Extension Version:** 1.2.1

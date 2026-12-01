@@ -6,6 +6,14 @@
 
 ## Bug Fixes
 
+- m.youtube.com で YouTube 向けのサイト別設定とプレーヤー内ボタンが効かない問題を修正
+  - 原因: manifest は m.youtube.com へ content script を注入するが、`isYouTube()` が www.youtube.com と youtube.com しか判定しておらず、m.youtube.com は「その他のサイト」として扱われていた。そのためサイト別設定で YouTube を無効化しても m.youtube.com には効かなかった
+  - 対応: `isYouTube()` に m.youtube.com を追加し、判定とサイト別設定のゲーティングの単体テストを追加した。モバイル版レイアウト固有の表示確認（実ブラウザ）は未実施
+
+- オプションページのフッターに表示される版数が古いままになる問題を修正
+  - 原因: 版数が locales のメッセージと options.html に直書きされており、リリース時の版数更新（manifest / package.json）の対象外だった
+  - 対応: manifest の版数を `chrome.runtime.getManifest()` で取得し、i18n メッセージのプレースホルダへ差し込んで表示するようにした。あわせてストア提出用ドキュメント（compliance-checklist / third-party-disclosure）の版数表記も現行に合わせた
+
 - オプションページの設定が拡張機能の挙動に反映されない問題を修正
   - 原因: content script が chrome.storage を一切読み込んでおらず、ホバー検出時間・コントロール無効化時間は定数 (2000ms / 3000ms) で動作していた。設定更新メッセージ (settingsUpdated) のハンドラは無処理で、解除ボタンの透明度を更新する関数は空実装だった。実際に効いていたのは background が読むコンテキストメニュー表示の2項目のみで、残り9項目は保存されるだけで挙動に反映されなかった
   - 対応: content script に設定の読み込み・反映の仕組みを実装した。起動時の storage 読み込み、settingsUpdated メッセージ、chrome.storage.onChanged の3経路で最新の設定を保持し、タイマー時間 (hoverDetectionTime / controlsDisableTime)、一時停止中の即時有効化 (pausedControlsEnabled)、プレーヤー内ボタンの表示 (showInlineButton)、サイト別有効化 (enableYoutube / enablePrimeVideo / enableTTFC / enableAllSites)、解除ボタンの透明度 (exitButtonOpacity) を全て挙動へ反映する。現在のサイトが無効化された場合は快適モードを自動で解除し、ボタンも取り除く。あわせて、オプションページの「リセット」がコンテキストメニューへ追随するよう、background でも storage の変更を監視してメニューを作り直すようにした
@@ -39,6 +47,11 @@
   - 原因: 字幕は画面下端付近（下端から90px）に表示され、カスタムコントロールバーは下端60pxに高さ約70pxで表示されるため、バー表示中は字幕の2行目がバーと重なっていた。コントロール表示中に字幕を逃がす仕組みが無かった
   - 対応: カスタムコントロールの表示状態を body の `comfort-controls-visible` クラスへ同期し、バー表示中は字幕要素を150px上へ逃がすようにした。`hidden` クラスの付け外しは `setCustomControlsHidden` に集約し、全ての切替経路（再生/一時停止、マウス監視、自動非表示）で同期する
 
+- YouTube で快適モード中に字幕が表示されない問題を修正
+  - 原因: YouTube 経路では #movie_player と内部の .html5-video-container の両方へ .comfort-mode-video-container（z-index 2147483646）が付与されるため、プレイヤー内に残る字幕コンテナ（.ytp-caption-window-container、z-index auto）が動画コンテナのスタッキングコンテキストの背面に回り、字幕が DOM に存在しても描画されなかった。あわせて、バー表示中に字幕を上へ逃がすオフセットの対象に YouTube の字幕コンテナが含まれておらず、字幕の矩形はバーと重なる位置関係だった（下側44px、2行字幕では2行目がバーの裏側）
+  - 対応: 快適モード中は .ytp-caption-window-container へ字幕用の z-index（2147483647）を割り当ててプレイヤー内の動画より前面に出し、バー表示中（body.comfort-controls-visible）のオフセット対象へも追加して 150px 上へ逃がすようにした
+  - 実ページ検証 (Chrome for Testing + 実際の YouTube、未ログイン、手動の英語字幕トラック): 修正前は快適モードで字幕が描画されないこと（字幕位置の要素積層で動画が字幕より前面）を実測した。修正後は、一時停止中（バー表示）は字幕が 150px 上がってバーとの重なりが無くなり（字幕下端とバー上端の間隔 106px）、再生中（バー非表示）は通常位置で字幕が動画の前面に表示されることを実測した。快適モード終了後の通常表示に変化が無いことも確認した
+
 - Prime Video で快適モード中に字幕ラッパーが差し替えられると、古い字幕が固まったまま重なって表示され、解除時に復元失敗の警告が出る問題を修正
   - 原因: シーク等でプレイヤーが字幕ラッパーを差し替えると、body へ移動済みの旧ラッパーが残り続け、新しい字幕と重なって表示された。旧ラッパーは元の親も失われているため、解除時の復元にも失敗していた
   - 対応: 新しいラッパーを body へ移動する前に、現在の字幕テキストを含まない旧ラッパーのうち、元の親を失われているもの、または差し替え前の字幕を保持したまま残っているものを破棄するようにした。現在の字幕テキストの特定は、移動済みラッパー内のテキストを候補から外して行う。解除時の復元でも、差し替えで残っただけの要素は警告ではなく取り除くようにした（表示中の字幕そのものは従来どおり body に残す）
@@ -62,11 +75,15 @@
 
 ## Repository Management
 
-（変更内容をここに記載）
+- README のビルド手順（bun 表記）を mise + pnpm の実態に是正し、対応サイト一覧へ TTFC を追加
 
 ## Internal Improvements
 
-（変更内容をここに記載）
+- 型チェック（tsc --noEmit）が失敗する問題を修正
+  - 原因: tsconfig の lib に DOM.Iterable が無く、content.ts の NodeList への for-of で TS2488 が3件発生していた（ビルドは esbuild のため表面化していなかった）
+  - 対応: lib に DOM.Iterable を追加した
+- src/options.ts と src/background.ts の単体テストを新設
+  - 設定の読込・保存・リセット、フッター版数表示、コンテキストメニュー作成のゲーティング等、これまで無検証だった領域をテストで担保するようにした
 
 ## Known Issues
 

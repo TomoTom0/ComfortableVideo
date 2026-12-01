@@ -1,5 +1,7 @@
 export function isYouTube(): boolean {
-  return window.location.hostname === 'www.youtube.com' || window.location.hostname === 'youtube.com';
+  return window.location.hostname === 'www.youtube.com' ||
+         window.location.hostname === 'youtube.com' ||
+         window.location.hostname === 'm.youtube.com';
 }
 
 export function isTTFC(): boolean {

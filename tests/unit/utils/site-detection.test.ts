@@ -16,6 +16,11 @@ describe('isYouTube', () => {
     expect(isYouTube()).toBe(true);
   });
 
+  it('m.youtube.com を検出する', () => {
+    setLocation('https://m.youtube.com/watch?v=abc');
+    expect(isYouTube()).toBe(true);
+  });
+
   it('他サイトは false', () => {
     setLocation('https://example.com/');
     expect(isYouTube()).toBe(false);

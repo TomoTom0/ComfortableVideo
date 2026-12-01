@@ -32,8 +32,8 @@ z-indexの制御により、ページ上の他の要素（広告、ポップア�
 ```bash
 git clone https://github.com/TomoTom0/ComfortableVideo.git
 cd ComfortableVideo
-bun install
-bun run build
+pnpm install
+mise run build
 ```
 その後、Chromeの拡張機能ページで `dist` フォルダを読み込んでください。
 
@@ -62,6 +62,7 @@ bun run build
 - Amazon Prime Video
 - TVer
 - Netflix
+- 東映特撮ファンクラブ (TTFC)
 
 その他のサイトでも、右クリックメニューまたは拡張機能アイコンから起動することで利用できます。HTML5動画プレーヤーを使用するほぼすべてのサイトで動作します。
 

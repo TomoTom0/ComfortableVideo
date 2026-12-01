@@ -96,7 +96,13 @@
     "message": "Reset to Default"
   },
   "version": {
-    "message": "Comfortable Video v1.1.4"
+    "message": "Comfortable Video $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.2.1"
+      }
+    }
   },
   "ok": {
     "message": "OK"
@@ -148,9 +154,6 @@
   },
   "waitingForVideo": {
     "message": "Waiting for video to load..."
-  },
-  "allSites": {
-    "message": "All Sites"
   },
   "rightClick": {
     "message": "Right Click"
