@@ -252,7 +252,10 @@ function localizeUI(): void {
   document.querySelectorAll('[data-i18n]').forEach(element => {
     const key = element.getAttribute('data-i18n');
     if (key) {
-      const message = chrome.i18n.getMessage(key);
+      // version は manifest の版数をプレースホルダへ差し込んで表示する（版数の直書きをしない）
+      const message = key === 'version'
+        ? chrome.i18n.getMessage(key, chrome.runtime.getManifest().version)
+        : chrome.i18n.getMessage(key);
       if (message) {
         if (element.tagName === 'INPUT' && (element as HTMLInputElement).type === 'button') {
           (element as HTMLInputElement).value = message;

@@ -15,6 +15,10 @@ tests/
 └── unit/
     ├── utils/
     │   └── site-detection.test.ts    # サイト判定関数のユニットテスト
+    ├── options/
+    │   └── options.test.ts           # オプションページ（設定の読込・保存・リセット、フッター版数）のテスト
+    ├── background/
+    │   └── background.test.ts        # コンテキストメニュー作成のゲーティング等のテスト
     └── content/
         ├── auto-reenable.test.ts     # grace period（連続再生時の快適モード維持）のテスト
         ├── player-restore.test.ts    # プレースホルダーベースのプレーヤー復元テスト
@@ -26,6 +30,7 @@ tests/
         ├── vjs-captions.test.ts           # Video.js（TVer等）字幕表示要素の退避・復元テスト
         ├── settings.test.ts               # 設定の読み込み・反映（d-5）のテスト
         ├── settings-load.test.ts          # 起動時の設定読み込み（d-5）のテスト
+        ├── settings-mobile-youtube.test.ts # m.youtube.com でのサイト別設定ゲーティングのテスト
         ├── resize-watcher.test.ts         # リサイズ・動画監視による自動解除（d-4、YouTube経路）のテスト
         └── resize-generic.test.ts         # リサイズによる自動解除（d-4、汎用経路）のテスト
 ```
@@ -42,6 +47,9 @@ tests/
 | ソースファイル | テストファイル | 更新タイミング |
 |---|---|---|
 | `src/utils/site-detection.ts` | `tests/unit/utils/site-detection.test.ts` | 判定関数の追加・変更時 |
+| `src/options.ts` | `tests/unit/options/options.test.ts` | 設定項目・保存/リセット・フッター版数表示の変更時 |
+| `src/background.ts` | `tests/unit/background/background.test.ts` | コンテキストメニュー作成・メッセージ処理の変更時 |
+| `src/content.ts`（m.youtube ゲーティング） | `tests/unit/content/settings-mobile-youtube.test.ts` | `isSiteEnabled` / YouTube 判定の変更時 |
 | `src/content.ts`（grace period） | `tests/unit/content/auto-reenable.test.ts` | `disableComfortMode` / `checkVideoEnded` / `startGracePeriod` / `cancelGracePeriod` の変更時 |
 | `src/content.ts`（プレーヤー復元） | `tests/unit/content/player-restore.test.ts` | `maximizeVideo` / `disableComfortMode` の復元ロジック変更時 |
 | `src/content.ts`（クリック処理） | `tests/unit/content/click-toggle.test.ts` | `handleClick` / `startCursorDetection` の変更時 |

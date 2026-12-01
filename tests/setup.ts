@@ -24,11 +24,38 @@ const storageListeners: StorageChangeListener[] = [];
 (globalThis as any).chrome = {
   i18n: {
     getMessage: vi.fn((key: string) => key),
+    getUILanguage: vi.fn(() => 'ja'),
   },
   runtime: {
     onMessage: {
       addListener: vi.fn(),
     },
+    onInstalled: {
+      addListener: vi.fn(),
+    },
+    sendMessage: vi.fn(),
+    getManifest: vi.fn(() => ({ version: '0.0.0-test' })),
+    lastError: undefined,
+  },
+  contextMenus: {
+    create: vi.fn(),
+    removeAll: vi.fn(async () => {}),
+    onClicked: {
+      addListener: vi.fn(),
+    },
+  },
+  action: {
+    onClicked: {
+      addListener: vi.fn(),
+    },
+  },
+  scripting: {
+    executeScript: vi.fn(async () => []),
+    insertCSS: vi.fn(async () => {}),
+  },
+  tabs: {
+    query: vi.fn(async () => []),
+    sendMessage: vi.fn(),
   },
   storage: {
     sync: {

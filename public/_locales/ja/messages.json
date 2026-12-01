@@ -96,7 +96,13 @@
     "message": "デフォルトに戻す"
   },
   "version": {
-    "message": "Comfortable Video v1.1.4"
+    "message": "Comfortable Video $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.2.1"
+      }
+    }
   },
   "ok": {
     "message": "OK"
@@ -148,9 +154,6 @@
   },
   "waitingForVideo": {
     "message": "動画の読み込みを待っています..."
-  },
-  "allSites": {
-    "message": "すべてのサイト"
   },
   "rightClick": {
     "message": "右クリック"

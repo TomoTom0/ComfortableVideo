@@ -96,7 +96,13 @@
     "message": "重置为默认"
   },
   "version": {
-    "message": "Comfortable Video v1.1.4"
+    "message": "Comfortable Video $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.2.1"
+      }
+    }
   },
   "ok": {
     "message": "确定"
@@ -148,9 +154,6 @@
   },
   "waitingForVideo": {
     "message": "正在等待视频加载..."
-  },
-  "allSites": {
-    "message": "所有网站"
   },
   "rightClick": {
     "message": "右键点击"

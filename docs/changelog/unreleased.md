@@ -6,6 +6,14 @@
 
 ## Bug Fixes
 
+- m.youtube.com で YouTube 向けのサイト別設定とプレーヤー内ボタンが効かない問題を修正
+  - 原因: manifest は m.youtube.com へ content script を注入するが、`isYouTube()` が www.youtube.com と youtube.com しか判定しておらず、m.youtube.com は「その他のサイト」として扱われていた。そのためサイト別設定で YouTube を無効化しても m.youtube.com には効かなかった
+  - 対応: `isYouTube()` に m.youtube.com を追加し、判定とサイト別設定のゲーティングの単体テストを追加した。モバイル版レイアウト固有の表示確認（実ブラウザ）は未実施
+
+- オプションページのフッターに表示される版数が古いままになる問題を修正
+  - 原因: 版数が locales のメッセージと options.html に直書きされており、リリース時の版数更新（manifest / package.json）の対象外だった
+  - 対応: manifest の版数を `chrome.runtime.getManifest()` で取得し、i18n メッセージのプレースホルダへ差し込んで表示するようにした。あわせてストア提出用ドキュメント（compliance-checklist / third-party-disclosure）の版数表記も現行に合わせた
+
 - オプションページの設定が拡張機能の挙動に反映されない問題を修正
   - 原因: content script が chrome.storage を一切読み込んでおらず、ホバー検出時間・コントロール無効化時間は定数 (2000ms / 3000ms) で動作していた。設定更新メッセージ (settingsUpdated) のハンドラは無処理で、解除ボタンの透明度を更新する関数は空実装だった。実際に効いていたのは background が読むコンテキストメニュー表示の2項目のみで、残り9項目は保存されるだけで挙動に反映されなかった
   - 対応: content script に設定の読み込み・反映の仕組みを実装した。起動時の storage 読み込み、settingsUpdated メッセージ、chrome.storage.onChanged の3経路で最新の設定を保持し、タイマー時間 (hoverDetectionTime / controlsDisableTime)、一時停止中の即時有効化 (pausedControlsEnabled)、プレーヤー内ボタンの表示 (showInlineButton)、サイト別有効化 (enableYoutube / enablePrimeVideo / enableTTFC / enableAllSites)、解除ボタンの透明度 (exitButtonOpacity) を全て挙動へ反映する。現在のサイトが無効化された場合は快適モードを自動で解除し、ボタンも取り除く。あわせて、オプションページの「リセット」がコンテキストメニューへ追随するよう、background でも storage の変更を監視してメニューを作り直すようにした
@@ -71,7 +79,9 @@
 
 ## Internal Improvements
 
-（変更内容をここに記載）
+- 型チェック（tsc --noEmit）が失敗する問題を修正
+  - 原因: tsconfig の lib に DOM.Iterable が無く、content.ts の NodeList への for-of で TS2488 が3件発生していた（ビルドは esbuild のため表面化していなかった）
+  - 対応: lib に DOM.Iterable を追加。あわせて src/options.ts と src/background.ts の単体テストを新設し、README のビルド手順（bun 表記）を mise + pnpm の実態に合わせ、対応サイト一覧へ TTFC を追加した
 
 ## Known Issues
 
